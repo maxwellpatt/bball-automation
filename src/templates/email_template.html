@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NBA Daily Recap</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #1d428a;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #1d428a;
+            margin: 0;
+            font-size: 32px;
+        }
+        .date {
+            color: #666;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        .game-card {
+            background-color: #f9f9f9;
+            border-left: 4px solid #c8102e;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 4px;
+        }
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .matchup {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1d428a;
+        }
+        .status {
+            background-color: #28a745;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .score-line {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            font-size: 18px;
+        }
+        .team {
+            flex: 1;
+        }
+        .team-name {
+            font-weight: 600;
+        }
+        .record {
+            color: #666;
+            font-size: 14px;
+            margin-left: 8px;
+        }
+        .score {
+            font-weight: bold;
+            font-size: 24px;
+            color: #1d428a;
+            min-width: 50px;
+            text-align: right;
+        }
+        .winner .score {
+            color: #28a745;
+        }
+        .top-performers {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+        }
+        .performer-title {
+            font-weight: bold;
+            color: #1d428a;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .performer {
+            background-color: white;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 4px;
+            border-left: 3px solid #1d428a;
+        }
+        .performer-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .performer-stats {
+            color: #666;
+            font-size: 14px;
+        }
+        .stat {
+            display: inline-block;
+            margin-right: 15px;
+        }
+        .no-games {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 18px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏀 NBA Daily Recap</h1>
+            <div class="date">{{ date }}</div>
+        </div>
+
+        {% if games %}
+            {% for game in games %}
+            <div class="game-card">
+                <div class="game-header">
+                    <div class="matchup">
+                        {{ game.away_team.tricode }} @ {{ game.home_team.tricode }}
+                    </div>
+                    <div class="status">{{ game.game_status }}</div>
+                </div>
+
+                <div class="score-line {% if game.away_team.score > game.home_team.score %}winner{% endif %}">
+                    <div class="team">
+                        <span class="team-name">{{ game.away_team.city }} {{ game.away_team.name }}</span>
+                        <span class="record">({{ game.away_team.wins }}-{{ game.away_team.losses }})</span>
+                    </div>
+                    <div class="score">{{ game.away_team.score }}</div>
+                </div>
+
+                <div class="score-line {% if game.home_team.score > game.away_team.score %}winner{% endif %}">
+                    <div class="team">
+                        <span class="team-name">{{ game.home_team.city }} {{ game.home_team.name }}</span>
+                        <span class="record">({{ game.home_team.wins }}-{{ game.home_team.losses }})</span>
+                    </div>
+                    <div class="score">{{ game.home_team.score }}</div>
+                </div>
+
+                {% if game.top_performers %}
+                <div class="top-performers">
+                    <div class="performer-title">TOP PERFORMERS</div>
+                    {% for team_id, performer in game.top_performers.items() %}
+                    <div class="performer">
+                        <div class="performer-name">{{ performer.name }}</div>
+                        <div class="performer-stats">
+                            <span class="stat"><strong>{{ performer.points }}</strong> PTS</span>
+                            <span class="stat"><strong>{{ performer.rebounds }}</strong> REB</span>
+                            <span class="stat"><strong>{{ performer.assists }}</strong> AST</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-games">
+                No NBA games were played yesterday.
+            </div>
+        {% endif %}
+
+        <div class="footer">
+            Sent with 🏀 | NBA Daily Recap Automation
+        </div>
+    </div>
+</body>
+</html>
